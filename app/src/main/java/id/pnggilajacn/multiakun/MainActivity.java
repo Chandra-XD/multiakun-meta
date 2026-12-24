@@ -4,11 +4,14 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
+import android.widget.BaseAdapter;
+import android.widget.FrameLayout;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -23,8 +26,10 @@ public final class MainActivity extends Activity {
 
     private AccountStore store;
     private List<AccountStore.Account> accounts = new ArrayList<>();
-    private ArrayAdapter<String> adapter;
-    private final List<String> labels = new ArrayList<>();
+    private AccountAdapter adapter;
+    private ListView list;
+    private LinearLayout emptyState;
+    private TextView countLabel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,13 +39,14 @@ public final class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.WHITE);
+        root.setBackgroundColor(Color.rgb(246,247,249));
 
         TextView title = new TextView(this);
         title.setText("MultiAkun");
-        title.setTextSize(24);
+        title.setTextSize(26);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(Color.WHITE);
-        title.setBackgroundColor(Color.rgb(11, 87, 208));
+        title.setBackgroundColor(Color.rgb(17,24,39));
         title.setPadding(dp(20), dp(18), dp(20), dp(6));
         root.addView(title, matchWrap());
 
@@ -48,13 +54,24 @@ public final class MainActivity extends Activity {
         subtitle.setText("Tiap akun punya sesi sendiri, tidak akan tertukar. "
                 + "Ketuk akun untuk membuka, tahan untuk ganti nama atau hapus.");
         subtitle.setTextSize(13);
-        subtitle.setTextColor(Color.WHITE);
-        subtitle.setBackgroundColor(Color.rgb(11, 87, 208));
+        subtitle.setTextColor(Color.rgb(209,213,219));
+        subtitle.setBackgroundColor(Color.rgb(17,24,39));
         subtitle.setPadding(dp(20), 0, dp(20), dp(16));
         root.addView(subtitle, matchWrap());
 
-        ListView list = new ListView(this);
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, labels);
+        countLabel = new TextView(this);
+        countLabel.setTextSize(12);
+        countLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        countLabel.setTextColor(Color.rgb(107,114,128));
+        countLabel.setPadding(dp(20), dp(16), dp(20), dp(4));
+        root.addView(countLabel, matchWrap());
+
+        list = new ListView(this);
+        list.setDivider(null);
+        list.setDividerHeight(0);
+        list.setPadding(dp(16), dp(4), dp(16), dp(8));
+        list.setClipToPadding(false);
+        adapter = new AccountAdapter();
         list.setAdapter(adapter);
         list.setOnItemClickListener((parent, view, position, id) -> {
             if (position < accounts.size()) {
@@ -67,12 +84,22 @@ public final class MainActivity extends Activity {
             }
             return true;
         });
-        root.addView(list, new LinearLayout.LayoutParams(
+        FrameLayout content = new FrameLayout(this);
+        content.addView(list, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        emptyState = buildEmptyState();
+        content.addView(emptyState, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(content, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         Button add = new Button(this);
-        add.setText("+ Tambah Akun");
+        add.setText("+  Tambah Akun");
         add.setTextSize(16);
+        add.setTypeface(Typeface.DEFAULT_BOLD);
+        add.setTextColor(Color.WHITE);
+        add.setBackground(rounded(Color.rgb(11,87,208), 14));
+        add.setPadding(dp(16), dp(14), dp(16), dp(14));
         add.setOnClickListener(v -> promptName("Tambah Akun", "", name -> {
             AccountStore.Account a = store.add(accounts, name);
             refresh();
@@ -168,16 +195,120 @@ public final class MainActivity extends Activity {
     }
 
     private void refresh() {
-        labels.clear();
-        if (accounts.isEmpty()) {
-            labels.add("Belum ada akun. Ketuk + Tambah Akun di bawah.");
-        } else {
-            for (AccountStore.Account a : accounts) {
-                labels.add(a.name);
-            }
+        if (countLabel != null) {
+            countLabel.setText(accounts.isEmpty() ? "AKUN" : "AKUN  •  " + accounts.size());
+        }
+        if (list != null) {
+            list.setVisibility(accounts.isEmpty() ? View.GONE : View.VISIBLE);
+        }
+        if (emptyState != null) {
+            emptyState.setVisibility(accounts.isEmpty() ? View.VISIBLE : View.GONE);
         }
         if (adapter != null) {
             adapter.notifyDataSetChanged();
+        }
+    }
+
+    private LinearLayout buildEmptyState() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setPadding(dp(32), dp(24), dp(32), dp(24));
+
+        TextView icon = new TextView(this);
+        icon.setText("👤");
+        icon.setTextSize(44);
+        icon.setGravity(Gravity.CENTER);
+        box.addView(icon, matchWrap());
+
+        TextView head = new TextView(this);
+        head.setText("Belum ada akun");
+        head.setTextSize(19);
+        head.setTypeface(Typeface.DEFAULT_BOLD);
+        head.setTextColor(Color.rgb(17,24,39));
+        head.setGravity(Gravity.CENTER);
+        head.setPadding(0, dp(12), 0, dp(6));
+        box.addView(head, matchWrap());
+
+        TextView body = new TextView(this);
+        body.setText("Tambah akun pertama kamu, lalu login.\nAkun berikutnya sesinya tetap terpisah.");
+        body.setTextSize(14);
+        body.setTextColor(Color.rgb(107,114,128));
+        body.setGravity(Gravity.CENTER);
+        body.setLineSpacing(0, 1.25f);
+        box.addView(body, matchWrap());
+        return box;
+    }
+
+    private GradientDrawable rounded(int color, int radiusDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radiusDp));
+        return d;
+    }
+
+    private final class AccountAdapter extends BaseAdapter {
+        private final int[] avatarColors = {
+                Color.rgb(11,87,208), Color.rgb(124,58,237), Color.rgb(5,150,105),
+                Color.rgb(217,119,6), Color.rgb(220,38,38), Color.rgb(8,145,178)
+        };
+
+        @Override public int getCount() { return accounts.size(); }
+        @Override public Object getItem(int position) { return accounts.get(position); }
+        @Override public long getItemId(int position) { return position; }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            AccountStore.Account account = accounts.get(position);
+            LinearLayout card = new LinearLayout(MainActivity.this);
+            card.setOrientation(LinearLayout.HORIZONTAL);
+            card.setGravity(Gravity.CENTER_VERTICAL);
+            card.setBackground(rounded(Color.WHITE, 16));
+            card.setPadding(dp(14), dp(14), dp(14), dp(14));
+            card.setElevation(dp(1));
+
+            TextView avatar = new TextView(MainActivity.this);
+            String name = account.name == null ? "?" : account.name.trim();
+            avatar.setText(name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase());
+            avatar.setTextColor(Color.WHITE);
+            avatar.setTextSize(18);
+            avatar.setTypeface(Typeface.DEFAULT_BOLD);
+            avatar.setGravity(Gravity.CENTER);
+            avatar.setBackground(rounded(avatarColors[position % avatarColors.length], 24));
+            card.addView(avatar, new LinearLayout.LayoutParams(dp(48), dp(48)));
+
+            LinearLayout texts = new LinearLayout(MainActivity.this);
+            texts.setOrientation(LinearLayout.VERTICAL);
+            texts.setPadding(dp(14), 0, dp(8), 0);
+
+            TextView title = new TextView(MainActivity.this);
+            title.setText(account.name);
+            title.setTextSize(16);
+            title.setTypeface(Typeface.DEFAULT_BOLD);
+            title.setTextColor(Color.rgb(17,24,39));
+            title.setSingleLine(true);
+            texts.addView(title, matchWrap());
+
+            TextView sub = new TextView(MainActivity.this);
+            sub.setText("Sesi terpisah  •  ketuk untuk buka");
+            sub.setTextSize(12);
+            sub.setTextColor(Color.rgb(107,114,128));
+            sub.setPadding(0, dp(3), 0, 0);
+            texts.addView(sub, matchWrap());
+
+            card.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView chevron = new TextView(MainActivity.this);
+            chevron.setText("›");
+            chevron.setTextSize(26);
+            chevron.setTextColor(Color.rgb(156,163,175));
+            card.addView(chevron);
+
+            LinearLayout wrapper = new LinearLayout(MainActivity.this);
+            wrapper.setOrientation(LinearLayout.VERTICAL);
+            wrapper.setPadding(0, dp(5), 0, dp(5));
+            wrapper.addView(card, matchWrap());
+            return wrapper;
         }
     }
 

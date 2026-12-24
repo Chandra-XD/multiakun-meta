@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -52,25 +54,36 @@ public final class WebActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackgroundColor(Color.rgb(11, 87, 208));
-        bar.setPadding(dp(6), dp(4), dp(6), dp(4));
+        bar.setBackgroundColor(Color.rgb(17, 24, 39));
+        bar.setPadding(dp(8), dp(8), dp(8), dp(8));
 
-        Button back = barButton("‹");
-        back.setOnClickListener(v -> {
-            if (webView.canGoBack()) {
-                webView.goBack();
-            } else {
-                finish();
-            }
-        });
+        Button back = barButton("‹ Akun");
+        back.setTextSize(14);
+        back.setOnClickListener(v -> finish());
         bar.addView(back);
+
+        LinearLayout titles = new LinearLayout(this);
+        titles.setOrientation(LinearLayout.VERTICAL);
+        titles.setPadding(dp(10), 0, dp(6), 0);
 
         TextView title = new TextView(this);
         title.setText(accountName == null ? "Akun" : accountName);
         title.setTextColor(Color.WHITE);
         title.setTextSize(16);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setSingleLine(true);
-        bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        titles.addView(title, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("muse.ai  •  sesi akun ini");
+        subtitle.setTextColor(Color.rgb(156,163,175));
+        subtitle.setTextSize(11);
+        subtitle.setSingleLine(true);
+        titles.addView(subtitle, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        bar.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         Button home = barButton("⌂");
         home.setOnClickListener(v -> webView.loadUrl(HOME_URL));
@@ -230,7 +243,11 @@ public final class WebActivity extends Activity {
         b.setText(text);
         b.setTextSize(18);
         b.setTextColor(Color.WHITE);
-        b.setBackgroundColor(Color.TRANSPARENT);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.rgb(31,41,55));
+        bg.setCornerRadius(dp(10));
+        b.setBackground(bg);
+        b.setPadding(dp(10), dp(6), dp(10), dp(6));
         b.setMinWidth(dp(44));
         b.setMinimumWidth(dp(44));
         return b;
