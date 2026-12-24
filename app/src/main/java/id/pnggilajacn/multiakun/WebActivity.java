@@ -26,7 +26,7 @@ public final class WebActivity extends Activity {
     public static final String EXTRA_PROFILE = "profile";
     public static final String EXTRA_NAME = "name";
 
-    private static final String HOME_URL = "https://www.meta.ai/";
+    private static final String HOME_URL = "https://muse.ai/";
     private static final int FILE_CHOOSER = 41;
 
     private WebView webView;
@@ -162,7 +162,9 @@ public final class WebActivity extends Activity {
     }
 
     private boolean isAllowedHost(String host) {
-        return host.endsWith("meta.ai")
+        return host.equals("muse.ai")
+                || host.endsWith(".muse.ai")
+                || host.endsWith("meta.ai")
                 || host.endsWith("facebook.com")
                 || host.endsWith("fbcdn.net")
                 || host.endsWith("instagram.com")

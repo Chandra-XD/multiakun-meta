@@ -27,6 +27,8 @@ public final class SessionManager {
 
     /** Domain yang cookie sesinya ikut dipindah pada jalur cadangan. */
     private static final String[] COOKIE_URLS = {
+            "https://muse.ai",
+            "https://auth.muse.ai",
             "https://www.meta.ai",
             "https://meta.ai",
             "https://www.facebook.com",
@@ -34,7 +36,9 @@ public final class SessionManager {
             "https://login.facebook.com",
             "https://accountscenter.facebook.com",
             "https://www.instagram.com",
-            "https://instagram.com"
+            "https://instagram.com",
+            "https://www.meta.com",
+            "https://meta.com"
     };
 
     private SessionManager() {

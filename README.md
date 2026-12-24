@@ -1,13 +1,13 @@
 # MultiAkun
 
-Aplikasi Android buat membuka banyak akun Meta dalam satu HP, dengan sesi
+Aplikasi Android buat membuka banyak akun Muse dalam satu HP, dengan sesi
 yang terpisah-pisah per akun. Satu akun masuk, akun lain tidak ikut masuk
 dan tidak bisa melihat sesi akun sebelahnya.
 
 ## Cara pakai
 
 1. Buka aplikasi, ketuk **+ Tambah Akun**, kasih nama bebas.
-2. Halaman Meta langsung terbuka, masuk pakai akun itu seperti biasa.
+2. Halaman muse.ai langsung terbuka, masuk pakai akun itu seperti biasa.
 3. Balik ke daftar, tambah akun berikutnya, masuk pakai akun lain.
 4. Ketuk nama akun buat pindah. Tahan nama akun buat ganti nama atau hapus.
 
