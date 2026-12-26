@@ -4,6 +4,7 @@ build/
 app/build/
 local.properties
 .idea/
-
-multiakun.keystore
+build-manual/
+*.keystore
+*.pass
 .keystore-pass

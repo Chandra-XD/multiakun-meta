@@ -61,6 +61,13 @@ public final class SessionManager {
         restoreCookies(context, profileName, onReady);
     }
 
+    /** Pasang profil yang sama ke popup, tanpa memuat halaman apa pun. */
+    public static void attachProfileOnly(WebView webView, String profileName) {
+        if (multiProfileSupported() && profileName != null) {
+            try { WebViewCompat.setProfile(webView, profileName); } catch (Exception ignored) {}
+        }
+    }
+
     /** Simpan sesi akun yang sedang terbuka (hanya jalur cadangan). */
     public static void persist(Context context, String profileName) {
         if (multiProfileSupported()) {

@@ -30,16 +30,18 @@ public final class MainActivity extends Activity {
     private ListView list;
     private LinearLayout emptyState;
     private TextView countLabel;
+    private boolean dark;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         store = new AccountStore(this);
+        dark = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("dark", false);
         accounts = store.load();
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.rgb(246,247,249));
+        root.setBackgroundColor(dark ? Color.rgb(15,17,23) : Color.rgb(246,247,249));
 
         TextView title = new TextView(this);
         title.setText("MultiAkun");
@@ -48,7 +50,23 @@ public final class MainActivity extends Activity {
         title.setTextColor(Color.WHITE);
         title.setBackgroundColor(Color.rgb(17,24,39));
         title.setPadding(dp(20), dp(18), dp(20), dp(6));
-        root.addView(title, matchWrap());
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setBackgroundColor(Color.rgb(17,24,39));
+        header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Button theme = new Button(this);
+        theme.setText(dark ? "☀️ Terang" : "🌙 Gelap");
+        theme.setTextColor(Color.WHITE);
+        theme.setBackground(rounded(Color.rgb(31,41,55), 10));
+        theme.setOnClickListener(v -> {
+            getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("dark", !dark).apply();
+            recreate();
+        });
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tp.setMargins(0, dp(12), dp(16), 0);
+        header.addView(theme, tp);
+        root.addView(header, matchWrap());
 
         TextView subtitle = new TextView(this);
         subtitle.setText("Tiap akun punya sesi sendiri, tidak akan tertukar. "
@@ -127,9 +145,14 @@ public final class MainActivity extends Activity {
     }
 
     private void openAccount(AccountStore.Account account) {
+        openAccount(account, false);
+    }
+
+    private void openAccount(AccountStore.Account account, boolean usage) {
         Intent intent = new Intent(this, WebActivity.class);
         intent.putExtra(WebActivity.EXTRA_PROFILE, account.profileName());
         intent.putExtra(WebActivity.EXTRA_NAME, account.name);
+        intent.putExtra(WebActivity.EXTRA_USAGE, usage);
         startActivity(intent);
     }
 
@@ -137,10 +160,12 @@ public final class MainActivity extends Activity {
         AccountStore.Account account = accounts.get(position);
         new AlertDialog.Builder(this)
                 .setTitle(account.name)
-                .setItems(new String[]{"Buka", "Ganti Nama", "Hapus Akun"}, (dialog, which) -> {
+                .setItems(new String[]{"Buka", "📊 Lihat Limit", "Ganti Nama", "Hapus Akun"}, (dialog, which) -> {
                     if (which == 0) {
                         openAccount(account);
                     } else if (which == 1) {
+                        openAccount(account, true);
+                    } else if (which == 2) {
                         promptName("Ganti Nama", account.name, name -> {
                             account.name = name;
                             store.save(accounts);
@@ -225,7 +250,7 @@ public final class MainActivity extends Activity {
         head.setText("Belum ada akun");
         head.setTextSize(19);
         head.setTypeface(Typeface.DEFAULT_BOLD);
-        head.setTextColor(Color.rgb(17,24,39));
+        head.setTextColor(dark ? Color.WHITE : Color.rgb(17,24,39));
         head.setGravity(Gravity.CENTER);
         head.setPadding(0, dp(12), 0, dp(6));
         box.addView(head, matchWrap());
@@ -263,7 +288,7 @@ public final class MainActivity extends Activity {
             LinearLayout card = new LinearLayout(MainActivity.this);
             card.setOrientation(LinearLayout.HORIZONTAL);
             card.setGravity(Gravity.CENTER_VERTICAL);
-            card.setBackground(rounded(Color.WHITE, 16));
+            card.setBackground(rounded(dark ? Color.rgb(28,31,40) : Color.WHITE, 16));
             card.setPadding(dp(14), dp(14), dp(14), dp(14));
             card.setElevation(dp(1));
 
@@ -285,25 +310,52 @@ public final class MainActivity extends Activity {
             title.setText(account.name);
             title.setTextSize(16);
             title.setTypeface(Typeface.DEFAULT_BOLD);
-            title.setTextColor(Color.rgb(17,24,39));
+            title.setTextColor(dark ? Color.WHITE : Color.rgb(17,24,39));
             title.setSingleLine(true);
             texts.addView(title, matchWrap());
 
             TextView sub = new TextView(MainActivity.this);
-            sub.setText("Sesi terpisah  •  ketuk untuk buka");
-            sub.setTextSize(12);
-            sub.setTextColor(Color.rgb(107,114,128));
-            sub.setPadding(0, dp(3), 0, 0);
+            String usage = getSharedPreferences("usage", MODE_PRIVATE)
+                    .getString(account.profileName(), null);
+            sub.setText(usage != null ? "📊 Limit: " + usage
+                    : "📊 Limit belum terbaca — ketuk tombol Limit");
+            sub.setTextSize(13);
+            sub.setTypeface(usage != null ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            sub.setTextColor(usage != null ? Color.rgb(11,87,208) : Color.rgb(107,114,128));
+            sub.setPadding(0, dp(4), 0, 0);
             texts.addView(sub, matchWrap());
 
             card.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-            TextView chevron = new TextView(MainActivity.this);
-            chevron.setText("›");
-            chevron.setTextSize(26);
-            chevron.setTextColor(Color.rgb(156,163,175));
-            card.addView(chevron);
+            // Tombol Limit selalu kelihatan di kartu, tidak perlu tahan dulu.
+            Button limit = new Button(MainActivity.this);
+            limit.setText("📊 Limit");
+            limit.setTextSize(13);
+            limit.setTypeface(Typeface.DEFAULT_BOLD);
+            limit.setTextColor(Color.WHITE);
+            limit.setBackground(rounded(Color.rgb(11,87,208), 12));
+            limit.setPadding(dp(12), dp(8), dp(12), dp(8));
+            limit.setFocusable(false);
+            limit.setOnClickListener(v -> openAccount(account, true));
+            card.addView(limit, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+            Button menu = new Button(MainActivity.this);
+            menu.setText("⋮");
+            menu.setTextSize(20);
+            menu.setTypeface(Typeface.DEFAULT_BOLD);
+            menu.setTextColor(dark ? Color.WHITE : Color.rgb(17,24,39));
+            menu.setBackground(rounded(dark ? Color.rgb(31,41,55) : Color.rgb(243,244,246), 12));
+            menu.setPadding(dp(10), dp(8), dp(10), dp(8));
+            menu.setFocusable(false);
+            menu.setOnClickListener(v -> showAccountOptions(position));
+            LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            mp.setMargins(dp(8), 0, 0, 0);
+            card.addView(menu, mp);
+
+            card.setOnClickListener(v -> openAccount(account));
+            card.setOnLongClickListener(v -> { showAccountOptions(position); return true; });
             LinearLayout wrapper = new LinearLayout(MainActivity.this);
             wrapper.setOrientation(LinearLayout.VERTICAL);
             wrapper.setPadding(0, dp(5), 0, dp(5));
